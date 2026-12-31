@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:recipebook/features/auth/models/login_request.dart';
-import 'package:recipebook/features/auth/models/login_response.dart';
-import 'package:recipebook/features/auth/repositories/auth_repository.dart';
+import 'package:recipebook/features/auth/provider/auth_notifier.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _username = TextEditingController(text: "emilys");
   final _password = TextEditingController(text: "emilyspass");
 
@@ -18,7 +18,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authRepo = AuthRepository();
+    final auth = ref.watch(authNotifierProvider);
+    final authNotifier = ref.read(authNotifierProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(title: const Text("Login")),
@@ -49,20 +50,31 @@ class _LoginScreenState extends State<LoginScreen> {
             SizedBox(height: 24),
 
             ElevatedButton(
-              onPressed: () async {
-                final data = await authRepo.login(
-                  LoginRequest(
-                    username: _username.text,
-                    password: _password.text,
-                  ),
-                );
+              onPressed: auth.isLoading
+                  ? null
+                  : () async {
+                      authNotifier.login(
+                        LoginRequest(
+                          username: _username.text,
+                          password: _password.text,
+                        ),
+                      );
 
-                setState(() {
-                  username = '${data.firstName} ${data.lastName}';
-                });
-              },
+                      print(auth.value);
 
-              child: Text(username.isNotEmpty ? username : "Login"),
+                      setState(() {
+                        username =
+                            '${auth.value?.firstName} ${auth.value?.lastName}';
+                      });
+                    },
+
+              child: auth.isLoading
+                  ? SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(),
+                    )
+                  : Text("Login"),
             ),
           ],
         ),
