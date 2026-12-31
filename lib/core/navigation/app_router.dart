@@ -6,7 +6,7 @@ import 'package:recipebook/features/home/views/recipe_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
-    initialLocation: "/login",
+    initialLocation: "/home",
     redirect: (context, state) {
       final currentRouter = state.matchedLocation;
       final onLoginScreen = currentRouter == "/login";
@@ -22,7 +22,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       GoRoute(path: "/home", builder: (context, state) => const RecipeScreen()),
     ],
-    
   );
 
   return router;
