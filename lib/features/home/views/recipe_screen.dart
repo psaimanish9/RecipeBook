@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:recipebook/features/auth/provider/auth_notifier.dart';
@@ -60,7 +61,9 @@ class RecipeScreen extends ConsumerWidget {
                 ),
 
                 onTap: () {
-                  print("Selected recipe: ${recipe.id}");
+                  if (kDebugMode) {
+                    debugPrint("Selected recipe: ${recipe.id}");
+                  }
                 },
               );
             },

@@ -1,14 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:recipebook/core/storage/secure_storage.dart';
 import 'package:recipebook/features/auth/provider/auth_notifier.dart';
 import 'package:recipebook/features/auth/views/login_screen.dart';
 import 'package:recipebook/features/home/views/recipe_screen.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final secureStorageRepo = ref.watch(secureStorageProvider);
-  final user = ref.watch(authNotifierProvider);
 
   final refreshNotifier = ValueNotifier<int>(0);
 
