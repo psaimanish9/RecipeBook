@@ -12,13 +12,6 @@ class RecipeNotifier extends AsyncNotifier<Recipes?> {
   @override
   FutureOr<Recipes?> build() async {
     final recipesAuth = ref.watch(recipeRepositoryProvider);
-
-    final recipes = await recipesAuth.fetchRecipes();
-
-    if (recipes.toJson().isNotEmpty) {
-      return recipes;
-    }
-
-    return null;
+    return await recipesAuth.fetchRecipes();
   }
 }

@@ -14,16 +14,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _username = TextEditingController(text: "emilys");
   final _password = TextEditingController(text: "emilyspass");
 
-  String username = "";
+  @override
+  void dispose() {
+    _username.dispose();
+    _password.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final auth = ref.watch(authNotifierProvider);
     final authNotifier = ref.read(authNotifierProvider.notifier);
 
-    if (auth.isLoading) {
-      return Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
+    ref.listen(authNotifierProvider, (_, next) {
+      if (next.hasError) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Login failed ${next.error}")));
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(title: const Text("Login")),
@@ -57,26 +66,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               onPressed: auth.isLoading
                   ? null
                   : () async {
-                      authNotifier.login(
+                      await authNotifier.login(
                         LoginRequest(
                           username: _username.text,
                           password: _password.text,
                         ),
                       );
-
-                      print(auth.value);
-
-                      setState(() {
-                        username =
-                            '${auth.value?.firstName} ${auth.value?.lastName}';
-                      });
                     },
 
               child: auth.isLoading
                   ? SizedBox(
                       height: 20,
                       width: 20,
-                      child: CircularProgressIndicator(),
+                      child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : Text("Login"),
             ),

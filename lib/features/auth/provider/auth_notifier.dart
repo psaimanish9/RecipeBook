@@ -13,30 +13,36 @@ final authNotifierProvider = AsyncNotifierProvider<AuthNotifier, User?>(
 class AuthNotifier extends AsyncNotifier<User?> {
   @override
   FutureOr<User?> build() async {
+    final secureStorage = ref.watch(secureStorageProvider);
     final authRepo = ref.watch(authRepositoryProvider);
-    final data = await authRepo.getMe();
 
-    if (data.toJson().isNotEmpty) {
-      return data;
+    if (await secureStorage.hasToken()) {
+      try {
+        return await authRepo.getMe();
+      } catch (_) {
+        await secureStorage.deleteTokens();
+        return null;
+      }
     }
 
     return null;
   }
 
   Future<void> login(LoginRequest request) async {
-    final authRepo = ref.watch(authRepositoryProvider);
-    final secureStorageRepo = ref.watch(secureStorageProvider);
+    final authRepo = ref.read(authRepositoryProvider);
 
     state = const AsyncLoading();
 
-    state = await AsyncValue.guard(() {
-      authRepo.login(request);
-
+    state = await AsyncValue.guard(() async {
+      await authRepo.login(request);
       return authRepo.getMe();
     });
   }
 
   Future<void> logout() async {
+    final authRepo = ref.read(authRepositoryProvider);
+
+    await authRepo.logout();
     state = const AsyncData(null);
   }
 }

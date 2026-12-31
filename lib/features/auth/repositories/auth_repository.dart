@@ -25,7 +25,7 @@ class AuthRepository {
       data: {
         "username": request.username,
         "password": request.password,
-        "expireInMins": request.expiresInMins ?? 1,
+        "expiresInMins": request.expiresInMins ?? 1,
       },
     );
 
@@ -49,5 +49,9 @@ class AuthRepository {
 
     final data = res.data as Map<String, dynamic>;
     return User.fromJson(data);
+  }
+
+  Future<void> logout() async {
+    await _storage.deleteTokens();
   }
 }
